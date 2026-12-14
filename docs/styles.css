@@ -327,7 +327,8 @@ main {
 .hero::before {
   content: "3CB";
   position: absolute;
-  top: 1rem;
+  /* Keep the mark in the band above the headline. */
+  top: -1.25rem;
   /* Clear the showcase card so the B stays fully visible. */
   right: 44%;
   z-index: -1;
@@ -335,11 +336,11 @@ main {
   font-family: var(--font-watermark);
   /* Wide monitors have page margin for the mark to bleed into; on narrower ones
      cap the size so the left edge stays on screen (the mark is ~1.95em wide). */
-  font-size: clamp(5rem, min(33.6cqw, calc((56cqw + var(--hero-gutter) - 12px) / 1.95)), 24rem);
+  font-size: clamp(5rem, min(22cqw, calc((56cqw + var(--hero-gutter) - 12px) / 1.95)), 17rem);
   font-weight: 800;
   line-height: 0.7;
   letter-spacing: -0.08em;
-  -webkit-text-stroke: 1px rgba(143, 179, 255, 0.13);
+  -webkit-text-stroke: 1px rgba(143, 179, 255, 0.11);
   pointer-events: none;
 }
 
@@ -390,6 +391,7 @@ main {
   font-size: 0.64rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+  text-shadow: 0 0 12px var(--bg), 0 0 12px var(--bg);
 }
 
 .eyebrow-dot {
@@ -415,6 +417,8 @@ main {
   font-weight: 800;
   line-height: 0.84;
   letter-spacing: -0.065em;
+  /* Keep the outlined watermark from cutting through the headline. */
+  text-shadow: 0 0 22px var(--bg), 0 0 22px var(--bg);
 }
 
 .hero-title-small {
@@ -430,7 +434,7 @@ main {
 .hero h1 em {
   color: var(--pink);
   font-style: normal;
-  text-shadow: 0 0 34px rgba(255, 79, 163, 0.24);
+  text-shadow: 0 0 22px var(--bg), 0 0 22px var(--bg), 0 0 34px rgba(255, 79, 163, 0.24);
 }
 
 .lede {
@@ -1176,7 +1180,11 @@ body:not(.mwp-style-tile) .stat:nth-last-child(2) {
 /* ---------- sections ---------- */
 
 .section {
-  padding: clamp(5rem, 9vw, 8rem) 0 0;
+  --section-pad-top: clamp(5rem, 9vw, 8rem);
+  padding: var(--section-pad-top) 0 0;
+  /* Cancel the section's top padding when jumping to an anchor so the heading
+     lands near the top of the viewport instead of below a screenful of space. */
+  scroll-margin-top: calc(-1 * var(--section-pad-top) - 2rem);
 }
 
 .js-ready .section {
