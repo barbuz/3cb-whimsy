@@ -2,7 +2,7 @@ name: Refresh 3CB data
 
 on:
   schedule:
-    - cron: "17 6 * * *"
+    - cron: "57 6 * * *"
   workflow_dispatch:
     inputs:
       force:
