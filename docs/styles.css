@@ -320,23 +320,19 @@ main {
   padding: clamp(4rem, 8vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
   isolation: isolate;
   container-type: inline-size;
-  /* Space between the hero's left edge and the viewport edge. */
-  --hero-gutter: calc(max(0px, (100vw - var(--max)) / 2) + clamp(1rem, 4vw, 3rem));
 }
 
 .hero::before {
   content: "3CB";
   position: absolute;
-  /* Keep the mark in the band above the headline. */
-  top: -1.25rem;
-  /* Clear the showcase card so the B stays fully visible. */
-  right: 44%;
+  /* Two-column layouts leave room on the left: sit below the header and let the
+     mark graze the eyebrow without reaching the headline. */
+  top: 0;
+  left: 0;
   z-index: -1;
   color: transparent;
   font-family: var(--font-watermark);
-  /* Wide monitors have page margin for the mark to bleed into; on narrower ones
-     cap the size so the left edge stays on screen (the mark is ~1.95em wide). */
-  font-size: clamp(5rem, min(22cqw, calc((56cqw + var(--hero-gutter) - 12px) / 1.95)), 17rem);
+  font-size: clamp(5rem, 19cqw, 14rem);
   font-weight: 800;
   line-height: 0.7;
   letter-spacing: -0.08em;
@@ -2526,6 +2522,13 @@ code {
     min-height: auto;
   }
 
+  .hero::before {
+    /* The showcase drops below the copy, so the right side opens up. */
+    left: auto;
+    right: 0;
+    font-size: clamp(5rem, 27cqw, 17rem);
+  }
+
   .showcase-wrap {
     max-width: 520px;
   }
@@ -2558,6 +2561,11 @@ code {
 
   .site-header {
     gap: 1rem;
+  }
+
+  .hero::before {
+    /* The headline fills the width, so keep the mark above it. */
+    font-size: clamp(4.5rem, 23cqw, 11rem);
   }
 
   .hero h1 {
