@@ -39,6 +39,66 @@ SUBMISSION_COLUMNS = [
     "decklist",
 ]
 
+EXTRACT_COLUMNS = {
+    "Submission ID",
+    "Player ID2",
+    "Username2",
+    "Date1",
+    "Group",
+    "Decklist",
+    "Game ID",
+    "Score",
+}
+
+
+def find_data_extract() -> Path:
+    """Return the workbook extract that holds the submission and game table.
+
+    Tableau does not always package the main "Games+" extract under
+    ``Data/Extracts``: it can land in ``Data/TableauTemp`` under a generated
+    name, alongside smaller extracts for other data sources. Identify the
+    extract by the columns the pipeline reads rather than by path or size.
+    """
+    from tableauhyperapi import (
+        Connection,
+        HyperException,
+        HyperProcess,
+        TableName,
+        Telemetry,
+    )
+
+    candidates = sorted(
+        EXTRACT_DIR.rglob("*.hyper"),
+        key=lambda path: path.stat().st_size,
+        reverse=True,
+    )
+    if not candidates:
+        raise FileNotFoundError(f"No .hyper extract found under {EXTRACT_DIR}.")
+
+    table = TableName("Extract", "Extract")
+    with HyperProcess(
+        telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU
+    ) as hyper:
+        for candidate in candidates:
+            try:
+                with Connection(hyper.endpoint, str(candidate)) as connection:
+                    columns = {
+                        column.name.unescaped
+                        for column in connection.catalog.get_table_definition(
+                            table
+                        ).columns
+                    }
+            except HyperException:
+                continue
+            if EXTRACT_COLUMNS <= columns:
+                return candidate
+
+    raise FileNotFoundError(
+        "No extract with the expected submission columns "
+        f"({', '.join(sorted(EXTRACT_COLUMNS))}) found in {EXTRACT_DIR}. "
+        f"Checked: {', '.join(str(path) for path in candidates)}"
+    )
+
 
 def download_and_extract() -> Path:
     """Download the packaged workbook and return the main Hyper extract path."""
@@ -56,16 +116,7 @@ def download_and_extract() -> Path:
         with zipfile.ZipFile(WORKBOOK_PATH) as archive:
             archive.extractall(EXTRACT_DIR)
 
-    hypers = sorted(
-        EXTRACT_DIR.glob("Data/Extracts/*.hyper"),
-        key=lambda path: path.stat().st_size,
-        reverse=True,
-    )
-    if not hypers:
-        raise FileNotFoundError(
-            "No .hyper extract found. Expected Data/Extracts/*.hyper in the workbook."
-        )
-    return hypers[0]
+    return find_data_extract()
 
 
 def load_submissions(hyper_path: Path) -> pd.DataFrame:
